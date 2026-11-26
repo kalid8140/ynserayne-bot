@@ -29,7 +29,8 @@ bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
 
-def language_buttons():
+# PAYMENT BUTTONS
+def payment_buttons():
     return InlineKeyboardMarkup(inline_keyboard=[
         [
             InlineKeyboardButton(
@@ -46,6 +47,7 @@ def language_buttons():
     ])
 
 
+# ADMIN APPROVAL BUTTONS
 def admin_buttons(user_id):
     return InlineKeyboardMarkup(inline_keyboard=[
         [
@@ -63,54 +65,45 @@ def admin_buttons(user_id):
     ])
 
 
+# START COMMAND
 @dp.message(CommandStart())
 async def start(message: Message):
+
     welcome = (
-        "🌍 እንኳን ወደ አገልግሎታችን በደህና መጡ!\n\n"
-        "እባክዎ የክፍያ አማራጭ ይምረጡ።\n\n"
-        "🌍 Welcome! We are happy to have you here.\n\n"
+        "🌍 እንኳን ወደ የንስር ዓይን የሠራተኞች አበል "
+        "አስተዳደር አገልግሎታችን በደህና መጡ!\n\n"
+
+        "🌍 Welcome to Yeniserayne Employees Allowance "
+        "Management Service!\n\n"
+
         "Please select your payment method below. ❤️"
     )
 
     await message.answer(
         welcome,
-        reply_markup=language_buttons()
+        reply_markup=payment_buttons()
     )
 
 
+# CBE PAYMENT
 @dp.callback_query(F.data == "pay_cbe")
 async def cbe_payment(callback: CallbackQuery):
 
     if not CBE_ACCOUNT_NAME or not CBE_ACCOUNT_NUMBER:
-        await callback.answer("CBE details are not available.")
+        await callback.answer(
+            "CBE details are not available.",
+            show_alert=True
+        )
         return
 
     text = (
         "🏦 CBE PAYMENT\n\n"
         f"Account Name: {CBE_ACCOUNT_NAME}\n"
         f"Account Number: {CBE_ACCOUNT_NUMBER}\n\n"
+
         "Please make your payment and send a screenshot "
         "of the payment receipt here.\n\n"
-        "እባክዎ ክፍያውን ከፈጸሙ በኋላ Screenshot ይላኩ።"
-    )
 
-    await callback.message.answer(text)
-    await callback.answer()
-
-
-@dp.callback_query(F.data == "pay_telebirr")
-async def telebirr_payment(callback: CallbackQuery):
-
-    if not TELEBIRR_ACCOUNT_NAME or not TELEBIRR_ACCOUNT_NUMBER:
-        await callback.answer("Telebirr details are not available.")
-        return
-
-    text = (
-        "📱 TELEBIRR PAYMENT\n\n"
-        f"Account Name: {TELEBIRR_ACCOUNT_NAME}\n"
-        f"Phone Number: {TELEBIRR_ACCOUNT_NUMBER}\n\n"
-        "Please make your payment and send a screenshot "
-        "of the payment receipt here.\n\n"
         "ክፍያውን ከፈጸሙ በኋላ Screenshot ይላኩ።"
     )
 
@@ -118,6 +111,33 @@ async def telebirr_payment(callback: CallbackQuery):
     await callback.answer()
 
 
+# TELEBIRR PAYMENT
+@dp.callback_query(F.data == "pay_telebirr")
+async def telebirr_payment(callback: CallbackQuery):
+
+    if not TELEBIRR_ACCOUNT_NAME or not TELEBIRR_ACCOUNT_NUMBER:
+        await callback.answer(
+            "Telebirr details are not available.",
+            show_alert=True
+        )
+        return
+
+    text = (
+        "📱 TELEBIRR PAYMENT\n\n"
+        f"Account Name: {TELEBIRR_ACCOUNT_NAME}\n"
+        f"Phone Number: {TELEBIRR_ACCOUNT_NUMBER}\n\n"
+
+        "Please make your payment and send a screenshot "
+        "of the payment receipt here.\n\n"
+
+        "ክፍያውን ከፈጸሙ በኋላ Screenshot ይላኩ።"
+    )
+
+    await callback.message.answer(text)
+    await callback.answer()
+
+
+# RECEIVE PAYMENT SCREENSHOT
 @dp.message(F.photo)
 async def receive_payment(message: Message):
 
@@ -132,6 +152,7 @@ async def receive_payment(message: Message):
         f"👤 Name: {user.full_name}\n"
         f"🆔 User ID: {user.id}\n"
         f"📱 Username: @{user.username or 'No username'}\n\n"
+
         "Please verify the payment."
     )
 
@@ -145,15 +166,21 @@ async def receive_payment(message: Message):
     await message.answer(
         "✅ Your payment screenshot has been received.\n"
         "Please wait while the admin verifies your payment.\n\n"
-        "ክፍያዎ ተቀብለናል። እባክዎ ማረጋገጫውን ይጠብቁ።"
+
+        "ክፍያዎ ተቀብለናል። "
+        "እባክዎ ማረጋገጫውን ይጠብቁ።"
     )
 
 
+# APPROVE PAYMENT
 @dp.callback_query(F.data.startswith("approve_"))
 async def approve_payment(callback: CallbackQuery):
 
     if callback.from_user.id != ADMIN_ID:
-        await callback.answer("⛔ Admin only!", show_alert=True)
+        await callback.answer(
+            "⛔ Admin only!",
+            show_alert=True
+        )
         return
 
     user_id = int(callback.data.split("_")[1])
@@ -162,8 +189,10 @@ async def approve_payment(callback: CallbackQuery):
         await bot.send_message(
             user_id,
             "✅ PAYMENT APPROVED!\n\n"
+
             "Your payment has been verified successfully.\n"
             "Thank you for using our service! ❤️\n\n"
+
             "ክፍያዎ ተረጋግጧል። እናመሰግናለን!"
         )
 
@@ -175,17 +204,22 @@ async def approve_payment(callback: CallbackQuery):
 
     except Exception as e:
         logging.exception(e)
+
         await callback.answer(
             "Could not notify the user.",
             show_alert=True
         )
 
 
+# REJECT PAYMENT
 @dp.callback_query(F.data.startswith("reject_"))
 async def reject_payment(callback: CallbackQuery):
 
     if callback.from_user.id != ADMIN_ID:
-        await callback.answer("⛔ Admin only!", show_alert=True)
+        await callback.answer(
+            "⛔ Admin only!",
+            show_alert=True
+        )
         return
 
     user_id = int(callback.data.split("_")[1])
@@ -194,8 +228,10 @@ async def reject_payment(callback: CallbackQuery):
         await bot.send_message(
             user_id,
             "❌ PAYMENT REJECTED\n\n"
+
             "Your payment could not be verified. "
             "Please contact the admin.\n\n"
+
             "ክፍያዎ ማረጋገጥ አልተቻለም።"
         )
 
@@ -207,23 +243,30 @@ async def reject_payment(callback: CallbackQuery):
 
     except Exception as e:
         logging.exception(e)
+
         await callback.answer(
             "Could not notify the user.",
             show_alert=True
         )
 
 
+# OTHER MESSAGES
 @dp.message()
 async def other_messages(message: Message):
+
     await message.answer(
         "Please select CBE or Telebirr and send your payment screenshot.\n\n"
         "እባክዎ የክፍያ አማራጭ ይምረጡ።"
     )
 
 
+# RUN BOT
 async def main():
+
     await bot.delete_webhook(drop_pending_updates=True)
-    logging.info("Payment bot started successfully!")
+
+    logging.info("Yeniserayne Payment Bot started!")
+
     await dp.start_polling(bot)
 
 
