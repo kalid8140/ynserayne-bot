@@ -73,7 +73,7 @@ async def start(message: Message):
         "🌍 እንኳን ወደ የንስር ዓይን የሠራተኞች አበል "
         "አስተዳደር አገልግሎታችን በደህና መጡ!\n\n"
 
-        "🌍 Welcome to Yeniserayne Employees Allowance "
+        "🌍 welcome to ynserayne employees allowance "
         "Management Service!\n\n"
 
         "Please select your payment method below. ❤️"
